@@ -1,0 +1,12 @@
+Item,Value
+Model seed,42
+Bootstrap seed,20261229
+Bootstrap draws,5000
+Image gain sign,without minus with
+Model comparison sign,Fusion minus GB
+Resampling unit,"UTC calendar date, sampled with replacement; all its rows retained"
+Metric weighting,hourly observations within each sampled date collection
+Interval,percentile 2.5 and 97.5; conditional on fixed fitted models
+Limitations,No training/split-selection uncertainty; no cross-date serial-dependence adjustment.
+Tuning,No additional tuning; both configurations reuse fixed GB hyperparameters.
+Later period,Earlier data used for refitting; historical hyperparameters not reselected on earlier-only dates.

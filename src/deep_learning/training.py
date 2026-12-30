@@ -201,6 +201,7 @@ def train_fusion_cross_validation(
     config=None,
     random_state=42,
     group_column="date_group",
+    tabular_preprocessor=None,
 ):
     config = {**DEFAULT_TRAINING_CONFIG, **(config or {})}
     outputs = []
@@ -216,8 +217,13 @@ def train_fusion_cross_validation(
             seed,
             group_column,
         )
+        fold_tabular_values = tabular_values
+        if tabular_preprocessor is not None:
+            fold_tabular_values = tabular_preprocessor(
+                inner_train_index, inner_validation_index, outer_validation_index
+            )
         image_mean, image_std = _safe_mean_std(embeddings[inner_train_index])
-        tabular_mean, tabular_std = _safe_mean_std(tabular_values[inner_train_index])
+        tabular_mean, tabular_std = _safe_mean_std(fold_tabular_values[inner_train_index])
         target_mean = float(targets[inner_train_index].mean())
         target_std = float(targets[inner_train_index].std())
         if target_std <= 0:
@@ -226,7 +232,7 @@ def train_fusion_cross_validation(
         def transform(indices):
             return (
                 (embeddings[indices] - image_mean) / image_std,
-                (tabular_values[indices] - tabular_mean) / tabular_std,
+                (fold_tabular_values[indices] - tabular_mean) / tabular_std,
                 (targets[indices] - target_mean) / target_std,
             )
 
@@ -353,6 +359,41 @@ def train_image_only_cross_validation(
         output["validation_index"] = outer_validation_index
         outputs.append(output)
     return outputs
+
+
+def fit_and_evaluate_image_only_holdout(
+    development_embeddings, development_targets, holdout_embeddings,
+    holdout_targets, device, epochs, config=None, random_state=42,
+):
+    """Fit the fixed image-only head with development-only standardisation."""
+    config = {**DEFAULT_TRAINING_CONFIG, **(config or {})}
+    if epochs < 1:
+        raise ValueError("epochs must be positive")
+    _set_seed(random_state)
+    mean, std = _safe_mean_std(development_embeddings)
+    target_mean = float(development_targets.mean())
+    target_std = max(float(development_targets.std()), 1e-8)
+    train_loader = _make_loader(
+        ((development_embeddings - mean) / std,
+         (development_targets - target_mean) / target_std),
+        config['batch_size'], True, random_state,
+    )
+    test_loader = _make_loader(
+        ((holdout_embeddings - mean) / std,
+         (holdout_targets - target_mean) / target_std),
+        config['batch_size'], False, random_state,
+    )
+    model = ImageOnlyRegressor(development_embeddings.shape[1], config['dropout']).to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
+    for _ in range(epochs):
+        model.train()
+        for image, target in train_loader:
+            optimizer.zero_grad(set_to_none=True)
+            loss = _unweighted_mse(model(image.to(device)), target.to(device))
+            loss.backward()
+            optimizer.step()
+    metrics, observed, predictions = _evaluate_image_only(model, test_loader, target_mean, target_std, device)
+    return {'metrics': metrics, 'observed': observed, 'predictions': predictions, 'epochs': epochs}
 
 
 def fit_and_evaluate_fusion_holdout(

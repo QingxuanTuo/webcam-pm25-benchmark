@@ -16,6 +16,30 @@ and seasonal structure. All model comparisons use the same predictor definitions
 date-aware data partitions, and evaluation metrics: MAE, RMSE, R², MAPE, SMAPE,
 and NRMSE.
 
+## Revised analyses: where to start
+
+The revised Milan results use **preprocessing fitted within training partitions**.
+Use [Notebook 06](notebooks/06_leakage_safe_preprocessing_and_reanalysis.ipynb)
+and the outputs in [`results/leakage_safe/`](results/leakage_safe/) to reproduce
+these results. Notebooks 01–05 document the original workflow; their saved Milan
+evaluation tables should not be substituted for the revised estimates.
+
+Notebook 06 reads unfilled predictors from `data/interim/merged_dataset.csv`.
+It uses `data/processed/final_dataset.csv` only to recover the original retained
+timestamps, not its interpolated or imputed predictor values. The original
+3,625 observations and date partitions are retained: split seed **24**, model
+seed **42**, and five date-grouped CV folds. The common test has 720 observations
+from 42 dates; the later-period test has 799 observations from 42 dates selected
+using a different rule. The two test sets may overlap; each is disjoint from its own
+training dates.
+
+The [reanalysis reproduction guide](results/leakage_safe/README.md) describes
+inputs, execution order, CNN embedding-cache requirements, output tables,
+preprocessing rules, seeds, environment versions and interpretation limits.
+For Nanjing, use the [external-evaluation guide](external%20validation/README.md),
+including its new matched image comparison. Nanjing uses local retraining and
+complete-case inputs, without interpolation or median imputation.
+
 ---
 
 # Overall Workflow
@@ -135,11 +159,18 @@ webcam-pm25-benchmark/
 │   ├── 02_dataset_cleaning_preprocessing.ipynb
 │   ├── 03_image_features_and_multisource_data_evaluation.ipynb
 │   ├── 04_machine_learning_model_benchmark.ipynb
-│   └── 05_deep_learning_model.ipynb
+│   ├── 05_deep_learning_model.ipynb
+│   └── 06_leakage_safe_preprocessing_and_reanalysis.ipynb
+├── external validation/
+│   ├── README.md
+│   ├── 01_nanjing_external_validation_cv_holdout.ipynb
+│   ├── Nanjing/               # Separate image/label inputs and ERA5 table
+│   └── results/nanjing_cv_holdout/
 ├── results/
 │   ├── feature_evaluation/
 │   ├── model_benchmark/
-│   └── deep_learning/
+│   ├── deep_learning/
+│   └── leakage_safe/         # Revised Milan results and reproduction guide
 ├── src/
 │   ├── data/
 │   │   ├── arpa.py
@@ -155,11 +186,15 @@ webcam-pm25-benchmark/
 │   │   └── plots.py
 │   ├── models/
 │   │   ├── benchmark.py
-│   │   └── plots.py
+│   │   ├── plots.py
+│   │   ├── leakage_safe_supplement.py
+│   │   ├── reviewer3_milan.py
+│   │   └── reviewer3_nanjing.py
 │   ├── deep_learning/
 │   │   ├── embeddings.py
 │   │   ├── models.py
-│   │   └── training.py
+│   │   ├── training.py
+│   │   └── leakage_safe_training.py
 │   └── config.py
 ├── .gitignore
 ├── LICENSE
@@ -175,7 +210,7 @@ The repository includes the intermediate and processed datasets required for the
 feature evaluation and conventional model benchmark.
 
 The final analysis dataset contains 3,625 hourly observations, 55 predictor
-variables, and 209 independent dates. The predictors comprise handcrafted image
+variables, and 209 distinct dates. The predictors comprise handcrafted image
 features, ARPA observations, ERA5 variables, and derived temporal variables.
 
 ```text
@@ -214,6 +249,9 @@ Availability by entry point:
 | Feature and data-source evaluation | Yes | `data/processed/final_dataset.csv` |
 | Machine-learning benchmark | Yes | `data/processed/final_dataset.csv` |
 | Pretrained CNN extension | No | Raw webcam images and the benchmark export |
+| Revised Milan conventional analyses | Yes | Unfilled `merged_dataset.csv` plus the original timestamps in `final_dataset.csv` |
+| Revised Milan CNN training | No | Compatible timestamp-keyed EfficientNet-B0 embedding caches, regenerated from the source images using Notebook 05 when absent |
+| Nanjing local-training evaluation | No | Separate Nanjing images/labels; all 18 ERA5 predictors for manuscript-equivalent results |
 
 ---
 
@@ -309,6 +347,11 @@ Actions -> webcam download -> Run workflow
 ---
 
 # Quick Start
+
+**For the revised Milan results, start with Notebook 06 and the
+[reanalysis guide](results/leakage_safe/README.md).** The steps below describe
+the original data-construction and modelling workflow. Full CNN reruns additionally
+require the image-derived caches described in that guide.
 
 The complete workflow follows this order:
 
@@ -419,6 +462,20 @@ Embedding caches are generated automatically when absent. Generated `.npz`
 embedding caches and `.pt` model files are excluded from Git, while the result
 tables and figures remain available.
 
+## 6. Revised Milan Analyses
+
+```text
+notebooks/06_leakage_safe_preprocessing_and_reanalysis.ipynb
+```
+
+Repeats conventional CV and both test evaluations, source ablation, frozen-CNN
+evaluation, weighting and clean-reference sensitivity analyses with
+training-partition preprocessing. It also computes matched image comparisons,
+mean baselines, paired whole-date bootstrap intervals and the revised Figure 5.
+Outputs are written to `results/leakage_safe/`, separately from the earlier
+evaluation directories. See the [reproduction guide](results/leakage_safe/README.md)
+for section-level dependencies and saved reference results.
+
 ---
 
 # Generated Datasets
@@ -429,7 +486,7 @@ tables and figures remain available.
 | `data/interim/era5_all_merged.csv` | Processed ERA5 meteorological variables |
 | `data/interim/arpa_merged.csv` | Processed ARPA Lombardia ground observations |
 | `data/interim/merged_dataset.csv` | Integrated multi-source environmental dataset |
-| `data/processed/final_dataset.csv` | Cleaned, feature-engineered, analysis-ready dataset |
+| `data/processed/final_dataset.csv` | Original cleaned dataset; revised Milan analyses reuse its timestamps only and obtain predictors from the unfilled intermediate table |
 
 ---
 
@@ -441,7 +498,8 @@ The repository retains the principal CSV tables and PNG figures generated by the
 results/
 ├── feature_evaluation/   # Image-feature and multi-source evaluation
 ├── model_benchmark/      # Engineered-feature model benchmark
-└── deep_learning/        # Pretrained CNN extension
+├── deep_learning/        # Original pretrained CNN extension and local embedding caches
+└── leakage_safe/         # Revised Milan evaluations, predictions and Figure 5
 ```
 
 These outputs include image-feature correlations, feature-group and multi-source
@@ -449,9 +507,12 @@ evaluations, date-grouped cross-validation and common hold-out results, model
 benchmark comparisons, supplementary metrics (MAE, RMSE, R², MAPE, SMAPE, and
 NRMSE), prediction diagnostics, and CNN configuration comparisons.
 
-An independent external evaluation was conducted on a separate webcam dataset to
-assess the reproducibility of the complete workflow under different camera and
-environmental conditions. Detailed results are reported in the thesis.
+The separate Nanjing experiment assesses reuse of workflow components with local
+retraining, full-image descriptors and no comparable local ground meteorology.
+It is not a direct transfer of Milan-fitted models or a like-for-like predictor
+comparison. Its reference outputs, including the matched image comparison, are
+under `external validation/results/nanjing_cv_holdout/` and described in the
+[Nanjing guide](external%20validation/README.md).
 
 ---
 

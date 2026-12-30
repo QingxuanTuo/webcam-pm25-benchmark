@@ -1,0 +1,7 @@
+Evaluation,Metric,First,Second,Difference first minus second,Bootstrap 2.5%,Bootstrap 97.5%,Bootstrap draws,Bootstrap seed,Dates,Observations,Comparison
+Common hold-out,MAE,Without image,With image,0.7425738155778283,0.32254893126282896,1.2241193776638128,5000,20261229,42,720,Image gain: without minus with (positive favors imagery)
+Common hold-out,RMSE,Without image,With image,0.9742196155979652,0.28317361317803674,1.6475819964345786,5000,20261229,42,720,Image gain: without minus with (positive favors imagery)
+Later-period hold-out,MAE,Without image,With image,1.0607930956929459,0.6898754282387497,1.4681613095093544,5000,20261229,42,799,Image gain: without minus with (positive favors imagery)
+Later-period hold-out,RMSE,Without image,With image,1.113166910870631,0.6460548684698049,1.611271936762516,5000,20261229,42,799,Image gain: without minus with (positive favors imagery)
+Common hold-out,MAE,Fusion,Gradient Boosting,0.3606606612612849,-0.01553401031618553,0.7268598310162552,5000,20261229,42,720,Fusion minus GB (positive favors GB)
+Common hold-out,RMSE,Fusion,Gradient Boosting,0.3566503681701265,-0.13269246149476552,0.832339787380529,5000,20261229,42,720,Fusion minus GB (positive favors GB)

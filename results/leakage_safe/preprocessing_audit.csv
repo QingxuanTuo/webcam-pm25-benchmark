@@ -1,0 +1,7 @@
+Check,Result
+Source dataset,/Users/qingxuan/Desktop/webcam-pm25-benchmark/data/interim/merged_dataset.csv
+Split seed,24
+Model seed,42
+CV folds,5
+Held-out rows used to fit medians/interpolation,No
+Output directory,/Users/qingxuan/Desktop/webcam-pm25-benchmark/results/leakage_safe

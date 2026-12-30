@@ -1,0 +1,10 @@
+Item,Value
+Model,Fixed Gradient Boosting; no retuning or per-split selection
+Model seed,42
+Bootstrap seed,20261230
+Bootstrap draws,5000
+Date convention,Asia/Shanghai local dates
+Comparison,Without image minus with image; positive favors imagery
+Interval,2.5th/97.5th percentiles of whole-date resampling with replacement
+Limitations,Conditional on fitted models and this split; no training uncertainty or cross-date serial correlation adjustment
+Preprocessing,Same complete-case rows; no interpolation or imputation

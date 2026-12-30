@@ -288,7 +288,7 @@ def plot_best_model_holdout_diagnostics(
     output_path,
     development_maximum,
     concentration_thresholds=(20.0, 35.0),
-    figure_size=(12.0, 5.2),
+    figure_size=(10.0, 4.8),
     point_color=COLORS["primary"],
     point_edge_color=COLORS["primary_dark"],
     residual_color=COLORS["secondary_light"],
@@ -299,6 +299,16 @@ def plot_best_model_holdout_diagnostics(
     dpi=300,
 ):
     """Plot hold-out agreement with marginal and residual diagnostics."""
+
+    font_settings = {
+        "font.family": "serif",
+        "font.serif": ["STIXGeneral", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+    }
+    previous_font_settings = {
+        key: plt.rcParams[key] for key in font_settings
+    }
+    plt.rcParams.update(font_settings)
 
     if model_name not in predictions:
         raise KeyError(f"Model '{model_name}' not found in predictions.")
@@ -365,9 +375,9 @@ def plot_best_model_holdout_diagnostics(
         alpha=0.85,
     )
     ax_hist_observed.set_xlim(0, axis_max)
-    ax_hist_observed.set_ylabel("Count", fontsize=8)
+    ax_hist_observed.set_ylabel("Count", fontsize=10)
     ax_hist_observed.tick_params(axis="x", labelbottom=False, bottom=False)
-    ax_hist_observed.tick_params(axis="y", labelsize=7)
+    ax_hist_observed.tick_params(axis="y", labelsize=9)
 
     ax_hist_predicted.hist(
         predicted,
@@ -378,8 +388,8 @@ def plot_best_model_holdout_diagnostics(
         linewidth=0.45,
         alpha=0.88,
     )
-    ax_hist_predicted.set_xlabel("Count", fontsize=8)
-    ax_hist_predicted.tick_params(axis="x", labelsize=7)
+    ax_hist_predicted.set_xlabel("Count", fontsize=10)
+    ax_hist_predicted.tick_params(axis="x", labelsize=9)
     ax_hist_predicted.tick_params(axis="y", labelleft=False, left=False)
 
     # Observed versus predicted agreement.
@@ -418,14 +428,14 @@ def plot_best_model_holdout_diagnostics(
             0.985,
             "Outside development range",
             transform=ax_prediction.get_xaxis_transform(),
-            ha="center", va="top", fontsize=7.8,
+            ha="center", va="top", fontsize=9.2,
             color=development_color,
         )
     ax_prediction.set_xlim(0, axis_max)
     ax_prediction.set_ylim(0, axis_max)
     ax_prediction.set_aspect("equal", adjustable="box")
-    ax_prediction.set_xlabel("Observed PM$_{2.5}$ (µg m$^{-3}$)")
-    ax_prediction.set_ylabel("Predicted PM$_{2.5}$ (µg m$^{-3}$)")
+    ax_prediction.set_xlabel("Observed PM$_{2.5}$ (µg m$^{-3}$)", fontsize=11.5)
+    ax_prediction.set_ylabel("Predicted PM$_{2.5}$ (µg m$^{-3}$)", fontsize=11.5)
     ax_prediction.text(
         0.04, 0.96,
         f"R² = {float(metric_row['Test R2']):.3f}\n"
@@ -433,14 +443,14 @@ def plot_best_model_holdout_diagnostics(
         f"MAE = {float(metric_row['Test MAE']):.2f} µg m$^{{-3}}$\n"
         f"Bias = {mean_bias:+.2f} µg m$^{{-3}}$",
         transform=ax_prediction.transAxes,
-        ha="left", va="top", fontsize=8.7,
+        ha="left", va="top", fontsize=10.0,
         bbox={
             "facecolor": "white", "edgecolor": COLORS["grid"],
             "alpha": 0.92,
         },
     )
     ax_prediction.legend(
-        loc="lower right", frameon=False, fontsize=8.3,
+        loc="lower right", frameon=False, fontsize=9.5,
     )
     style_axes(ax_prediction, grid_axis="both")
 
@@ -510,10 +520,12 @@ def plot_best_model_holdout_diagnostics(
             for label, values in zip(bin_labels, range_values)
         ],
     )
-    ax_residual.set_xlabel("Observed PM$_{2.5}$ range (µg m$^{-3}$)")
-    ax_residual.set_ylabel("Residual (predicted − observed, µg m$^{-3}$)")
+    ax_residual.set_xlabel("Observed PM$_{2.5}$ range (µg m$^{-3}$)", fontsize=11.5)
+    ax_residual.set_ylabel("Residual (predicted − observed, µg m$^{-3}$)", fontsize=11.5)
+    ax_residual.tick_params(axis="x", labelsize=10)
+    ax_residual.tick_params(axis="y", labelsize=9.5)
     ax_residual.legend(
-        loc="lower left", frameon=False, fontsize=8.2,
+        loc="lower left", frameon=False, fontsize=9.5,
     )
     style_axes(ax_residual, grid_axis="y")
 
@@ -522,8 +534,8 @@ def plot_best_model_holdout_diagnostics(
         marginal_axis.spines["top"].set_visible(False)
         marginal_axis.spines["right"].set_visible(False)
 
-    fig.text(0.015, 0.965, "(a)", ha="left", va="top", fontweight="bold")
-    fig.text(0.535, 0.965, "(b)", ha="left", va="top", fontweight="bold")
+    fig.text(0.015, 0.965, "(a)", ha="left", va="top", fontweight="bold", fontsize=11)
+    fig.text(0.535, 0.965, "(b)", ha="left", va="top", fontweight="bold", fontsize=11)
     fig.subplots_adjust(left=0.07, right=0.98, bottom=0.13, top=0.93)
 
     output_path = Path(output_path)
@@ -533,6 +545,7 @@ def plot_best_model_holdout_diagnostics(
         output_path.with_suffix(".pdf"),
         bbox_inches="tight", facecolor="white",
     )
+    plt.rcParams.update(previous_font_settings)
     return fig, (ax_prediction, ax_residual)
 
 

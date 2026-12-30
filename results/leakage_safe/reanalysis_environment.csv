@@ -1,0 +1,10 @@
+Component,Version
+Python,3.12.2
+Device,cpu
+numpy,1.26.4
+pandas,2.2.2
+scikit-learn,1.5.1
+torch,2.13.0
+torchvision,0.28.0
+scipy,1.13.1
+Pillow,10.4.0

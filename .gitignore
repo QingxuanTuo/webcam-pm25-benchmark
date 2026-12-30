@@ -30,6 +30,9 @@ notebooks/diagnostics/
 !/external validation/results/nanjing_cv_holdout/
 /external validation/results/nanjing_cv_holdout/*
 !/external validation/results/nanjing_cv_holdout/*.csv
+!/external validation/results/nanjing_cv_holdout/reviewer3_image_ablation/
+/external validation/results/nanjing_cv_holdout/reviewer3_image_ablation/*
+!/external validation/results/nanjing_cv_holdout/reviewer3_image_ablation/*.csv
 
 # Local plotting and utility scripts are kept locally only
 scripts/
@@ -47,6 +50,17 @@ results/day_night_diagnostic/
 
 # reports are kept locally only
 docs/
+
+# Manuscript sources, reviewer responses and local document previews
+/response_to_reviewers/
+/revision_draft/
+/Tuo_paper_draft/
+/Tuo_paper_draft.zip
+/thesis/
+/ENVSOFT-*.pdf
+/workflow.pdf
+/output/
+/tmp/
 
 # Raw datasets are distributed separately
 data/raw/*
